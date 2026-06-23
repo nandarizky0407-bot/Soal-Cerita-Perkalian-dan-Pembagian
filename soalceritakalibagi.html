@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi Interaktif Matematika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Azeret+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #4f46e5;
+            --accent: #10b981;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --wrong: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background-color: #e2e8f0; 
+            display: grid; 
+            place-items: center; 
+            min-height: 100vh; 
+            font-family: 'Lato', sans-serif; 
+            user-select: none;
+            padding: 20px 0;
+        }
+
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            position: relative;
+            display: none;
+            padding: 40px 60px;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow: hidden;
+        }
+
+        .slide-container.active { display: flex; }
+
+        h1 { font-family: 'Poppins'; font-size: 56px; color: var(--primary); text-align: center; line-height: 1.2; }
+        h2 { font-family: 'Poppins'; font-size: 32px; color: var(--secondary); margin-bottom: 20px; border-bottom: 4px dashed var(--secondary); display: inline-block; padding-bottom: 5px; }
+        h3 { font-family: 'Poppins'; font-size: 24px; color: var(--primary); margin-bottom: 15px; }
+        p, li { font-size: 18px; line-height: 1.6; color: #475569; }
+        ul, ol { margin-left: 25px; }
+
+        .content-area { flex-grow: 1; width: 100%; overflow-y: auto; padding-right: 10px; display: flex; flex-direction: column; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; width: 100%; }
+        .card { background: #f8fafc; border: 2px solid #e2e8f0; padding: 20px; border-radius: 16px; position: relative; }
+        
+        .btn {
+            background: var(--secondary); color: var(--white); border: none; padding: 12px 24px;
+            border-radius: 10px; cursor: pointer; font-family: 'Poppins'; font-weight: 700;
+            transition: all 0.2s; font-size: 16px; display: inline-flex; align-items: center; gap: 8px;
+            text-decoration: none; justify-content: center;
+        }
+        .btn:hover { background: #4338ca; transform: translateY(-2px); }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: #059669; }
+        .btn-wrong { background: var(--wrong); }
+        .btn-wrong:hover { background: #b91c1c; }
+        .btn-outline { background: transparent; border: 2px solid var(--secondary); color: var(--secondary); }
+        .btn-outline:hover { background: var(--secondary); color: white; }
+
+        input, textarea {
+            padding: 10px 14px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 18px;
+            text-align: center; outline: none; transition: 0.2s;
+        }
+        input:focus { border-color: var(--secondary); }
+        .correct { border-color: var(--accent) !important; background-color: #ecfdf5 !important; color: #065f46; font-weight: bold; }
+        .wrong { border-color: var(--wrong) !important; background-color: #fef2f2 !important; color: #991b1b; }
+
+        .nav-controls { position: fixed; bottom: 25px; right: 35px; display: flex; gap: 15px; z-index: 1000; }
+        .nav-btn { background: #ffffff; color: #1e293b; border: 2px solid #cbd5e1; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 18px; transition: 0.2s; }
+        .nav-btn:hover { background: var(--secondary); color: white; border-color: var(--secondary); }
+        .slide-num { position: absolute; bottom: 20px; left: 60px; font-size: 16px; font-weight: bold; color: #94a3b8; font-family: 'Poppins'; }
+
+        .porogapit { font-family: 'Azeret Mono', monospace; font-size: 26px; border-left: 4px solid #1e293b; border-top: 4px solid #1e293b; padding: 5px 15px; margin-top: 10px; display: inline-block; }
+        .timer-badge { font-family: 'Azeret Mono', monospace; font-size: 24px; font-weight: bold; background: #ffe4e6; color: #9f1239; padding: 6px 15px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+        .explanation { display: none; margin-top: 15px; padding: 15px; background: #fffbeb; border-left: 5px solid #f59e0b; border-radius: 8px; font-size: 16px; color: #92400e; text-align: left; }
+
+        /* Slide 19 Cards */
+        .challenge-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-top: 15px; }
+        .challenge-card { height: 100px; background: var(--primary); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .challenge-card:hover { background: var(--secondary); transform: scale(1.05); }
+        .challenge-card.opened { background: #64748b; cursor: not-allowed; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: center; }
+        th { background: #f1f5f9; }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container active" id="slide1">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <span style="background: #eef2ff; color: var(--secondary); padding: 8px 20px; border-radius: 20px; font-weight: bold; font-family: 'Poppins'; margin-bottom: 15px;">MATEMATIKA KELAS ELEMENTARY</span>
+            <h1>SOAL CERITA<br><span style="color:var(--secondary)">PERKALIAN & PEMBAGIAN</span></h1>
+            <p style="font-size:22px; margin-top:20px; color:#64748b;">Kuasai Konsep, Pecahkan Masalah dengan Cepat dan Tepat!</p>
+        </div>
+        <div class="slide-num">Slide 1 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide2">
+        <h2>Review: Perkalian & Pembagian Bersusun</h2>
+        <div class="content-area">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Perkalian Bersusun (24 × 15)</h3>
+                    <p style="font-family: 'Azeret Mono'; font-size: 20px; white-space: pre; line-height: 1.4; margin-top: 10px;">
+   24
+   15
+   -- ×
+  120  <-- (24 × 5)
+  24   <-- (24 × 1) digeser 1 baris
+  --- +
+  360
+                    </p>
+                </div>
+                <div class="card">
+                    <h3>Pembagian Bersusun (Porogapit)</h3>
+                    <p>Contoh: 144 ÷ 6</p>
+                    <div style="margin-top: 10px;">
+                        <span style="font-family: 'Azeret Mono'; font-size: 24px;">6 </span>
+                        <div class="porogapit">144 = 24<br>12<br>-- -<br> 24<br> 24<br> -- -<br>  0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 2 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide3">
+        <h2>Latihan Perkalian Bersusun</h2>
+        <div class="content-area" style="justify-content: center; align-items: center; text-align: center;">
+            <div class="card" style="max-width: 600px; padding: 40px;">
+                <i class="fa-brands fa-canva" style="font-size: 80px; color: #00c4cc; margin-bottom: 20px;"></i>
+                <h3>Buka Lembar Kerja Interaktif Canva</h3>
+                <p style="margin-bottom: 30px;">Klik tombol di bawah ini untuk menuju ke latihan interaktif mandiri perkalian bersusun.</p>
+                <a href="https://www.canva.com/design/DAHNWjQqjiM/s0mVXTNMFSE-OSRND9KFkw/edit?ui=eyJBIjp7fX0" target="_blank" class="btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Latihan Perkalian</a>
+            </div>
+        </div>
+        <div class="slide-num">Slide 3 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide4">
+        <h2>Latihan Pembagian Bersusun</h2>
+        <div class="content-area" style="justify-content: center; align-items: center; text-align: center;">
+            <div class="card" style="max-width: 600px; padding: 40px;">
+                <i class="fa-brands fa-canva" style="font-size: 80px; color: #00c4cc; margin-bottom: 20px;"></i>
+                <h3>Buka Lembar Kerja Interaktif Canva</h3>
+                <p style="margin-bottom: 30px;">Klik tombol di bawah ini untuk menuju ke latihan interaktif mandiri pembagian bersusun.</p>
+                <a href="https://www.canva.com/design/DAHNWpNCz10/z3Z_NBDDXGDGYURtQY5Chw/edit?ui=eyJBIjp7fX0" target="_blank" class="btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Latihan Pembagian</a>
+            </div>
+        </div>
+        <div class="slide-num">Slide 4 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide5">
+        <h2>Battle Arena: Perkalian Bersusun</h2>
+        <div class="content-area">
+            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 15px;">
+                <button class="btn btn-outline" onclick="toggleMusic()"><i class="fa-solid fa-music"></i> Play/Pause Fun Music</button>
+                <button class="btn btn-accent" onclick="startBattle(5)"><i class="fa-solid fa-play"></i> START TIMERS</button>
+                <button class="btn" style="background:#64748b" onclick="nextBattleSet(5)"><i class="fa-solid fa-rotate"></i> Ganti Soal</button>
+            </div>
+            <div class="grid-2">
+                <div class="card" style="text-align: center;">
+                    <input id="s5_name1" placeholder="Nama Siswa 1" style="width: 80%; font-weight: bold; margin-bottom: 15px;">
+                    <div id="s5_timer1" class="timer-badge" style="margin-bottom: 15px;"><i class="fa-solid fa-stopwatch"></i> 0.00s</div>
+                    <h1 id="s5_q1" style="font-family:'Azeret Mono'; font-size: 48px; margin: 20px 0;">25 × 12</h1>
+                    <input id="s5_ans1" placeholder="Jawaban" style="width: 150px; font-size: 24px; margin-bottom: 15px;"><br>
+                    <button class="btn btn-accent" onclick="checkBattleAns(5, 1)">Cek Jawaban</button>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <input id="s5_name2" placeholder="Nama Siswa 2" style="width: 80%; font-weight: bold; margin-bottom: 15px;">
+                    <div id="s5_timer2" class="timer-badge" style="margin-bottom: 15px;"><i class="fa-solid fa-stopwatch"></i> 0.00s</div>
+                    <h1 id="s5_q2" style="font-family:'Azeret Mono'; font-size: 48px; margin: 20px 0;">32 × 11</h1>
+                    <input id="s5_ans2" placeholder="Jawaban" style="width: 150px; font-size: 24px; margin-bottom: 15px;"><br>
+                    <button class="btn btn-accent" onclick="checkBattleAns(5, 2)">Cek Jawaban</button>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 5 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide6">
+        <h2>Battle Arena: Pembagian Bersusun</h2>
+        <div class="content-area">
+            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 15px;">
+                <button class="btn btn-outline" onclick="toggleMusic()"><i class="fa-solid fa-music"></i> Play/Pause Fun Music</button>
+                <button class="btn btn-accent" onclick="startBattle(6)"><i class="fa-solid fa-play"></i> START TIMERS</button>
+                <button class="btn" style="background:#64748b" onclick="nextBattleSet(6)"><i class="fa-solid fa-rotate"></i> Ganti Soal</button>
+            </div>
+            <div class="grid-2">
+                <div class="card" style="text-align: center;">
+                    <input id="s6_name1" placeholder="Nama Siswa 1" style="width: 80%; font-weight: bold; margin-bottom: 15px;">
+                    <div id="s6_timer1" class="timer-badge" style="margin-bottom: 15px;"><i class="fa-solid fa-stopwatch"></i> 0.00s</div>
+                    <h1 id="s6_q1" style="font-family:'Azeret Mono'; font-size: 48px; margin: 20px 0;">144 ÷ 6</h1>
+                    <input id="s6_ans1" placeholder="Jawaban" style="width: 150px; font-size: 24px; margin-bottom: 15px;"><br>
+                    <button class="btn btn-accent" onclick="checkBattleAns(6, 1)">Cek Jawaban</button>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <input id="s6_name2" placeholder="Nama Siswa 2" style="width: 80%; font-weight: bold; margin-bottom: 15px;">
+                    <div id="s6_timer2" class="timer-badge" style="margin-bottom: 15px;"><i class="fa-solid fa-stopwatch"></i> 0.00s</div>
+                    <h1 id="s6_q2" style="font-family:'Azeret Mono'; font-size: 48px; margin: 20px 0;">135 ÷ 5</h1>
+                    <input id="s6_ans2" placeholder="Jawaban" style="width: 150px; font-size: 24px; margin-bottom: 15px;"><br>
+                    <button class="btn btn-accent" onclick="checkBattleAns(6, 2)">Cek Jawaban</button>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 6 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide7">
+        <h2>Papan Peringkat & Hasil Kecepatan Battle</h2>
+        <div class="content-area">
+            <div class="grid-2">
+                <div class="card" style="max-height: 380px; overflow-y: auto;">
+                    <h3>Log Waktu Pertandingan</h3>
+                    <table style="width:100%; font-size:14px;">
+                        <thead>
+                            <tr>
+                                <th>Tantangan</th>
+                                <th id="lbl_p1">Siswa 1</th>
+                                <th id="lbl_p2">Siswa 2</th>
+                            </tr>
+                        </thead>
+                        <tbody id="battle_logs_tbody">
+                            <tr><td colspan="3">Belum ada log pengerjaan...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card" style="text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <h3>🏆 PEMENANG BATTLE 🏆</h3>
+                    <h1 id="winner_name" style="color: var(--accent); margin: 15px 0; font-size: 48px;">---</h1>
+                    <p id="winner_desc" style="margin-bottom: 20px; font-weight: bold;"></p>
+                    <button class="btn btn-outline" onclick="calculateWinner()"><i class="fa-solid fa-calculator"></i> Hitung Skor Rata-Rata</button>
+                    <button class="btn btn-accent" style="margin-top: 10px;" onclick="speakWinner()"><i class="fa-solid fa-volume-high"></i> Tombol Selamat</button>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 7 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide8">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <span style="background: #ecfdf5; color: var(--accent); padding: 8px 20px; border-radius: 20px; font-weight: bold; font-family: 'Poppins'; margin-bottom: 15px;">BAGIAN UTAMA</span>
+            <h1 style="font-size: 64px; color: var(--primary);">BAB SOAL CERITA<br><span style="color:var(--secondary)">PERKALIAN</span></h1>
+            <p style="font-size:20px; margin-top:20px; color:#64748b;">Mari bantu menyelesaikan berbagai masalah perkalian di kehidupan sehari-hari!</p>
+        </div>
+        <div class="slide-num">Slide 8 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide9">
+        <h2>Soal Cerita Perkalian - Tantangan 1</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s9_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(9)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;" id="s9_question">Sebuah toko buah menerima kiriman 15 kotak apel. Jika setiap kotak berisi 24 buah apel, berapakah jumlah total buah apel yang diterima toko tersebut?</p>
+                <input id="s9_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(9, 360)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(9)">Pembahasan</button>
+                </div>
+                <div id="s9_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Jumlah kotak = 15, isi per kotak = 24.<br>
+                    Operasi: Kalikan secara bersusun 15 × 24 = 360 buah apel.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 9 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide10">
+        <h2>Soal Cerita Perkalian - Tantangan 2</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s10_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(10)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Pak Doni memiliki sebuah peternakan ayam. Setiap hari, peternakan tersebut dapat menghasilkan 35 butir telur. Berapa butir telur yang dihasilkan selama 12 hari?</p>
+                <input id="s10_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(10, 420)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(10)">Pembahasan</button>
+                </div>
+                <div id="s10_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Telur per hari = 35, Jumlah hari = 12.<br>
+                    Operasi: 35 × 12 = 420 butir telur.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 10 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide11">
+        <h2>Soal Cerita Perkalian - Tantangan 3</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s11_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(11)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Di sebuah gedung bioskop, terdapat 18 baris kursi. Jika setiap baris memiliki 22 kursi, berapa total kapasitas kursi di dalam gedung bioskop tersebut?</p>
+                <input id="s11_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(11, 396)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(11)">Pembahasan</button>
+                </div>
+                <div id="s11_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Jumlah baris = 18, kursi per baris = 22.<br>
+                    Operasi: 18 × 22 = 396 kursi.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 11 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide12">
+        <h2>Soal Cerita Perkalian - Tantangan 4</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s12_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(12)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Sekolah dasar Maju Jaya membeli 14 paket buku cerita baru. Setiap paket berisi tepat 45 buku. Berapa banyak total buku cerita baru yang dibeli sekolah?</p>
+                <input id="s12_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(12, 630)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(12)">Pembahasan</button>
+                </div>
+                <div id="s12_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Jumlah paket = 14, buku per paket = 45.<br>
+                    Operasi: 14 × 45 = 630 buku.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 12 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide13">
+        <h2>Soal Cerita Perkalian - Tantangan 5</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s13_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(13)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Seorang pedagang mainan membeli 26 kotak kelereng mas. Setiap kotak berisi 30 butir kelereng. Berapakah jumlah kelereng mas yang dimiliki pedagang secara keseluruhan?</p>
+                <input id="s13_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(13, 780)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(13)">Pembahasan</button>
+                </div>
+                <div id="s13_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Jumlah kotak = 26, isi kelereng = 30.<br>
+                    Operasi: 26 × 30 = 780 kelereng.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 13 / 22</div>
+    </div>
+
+
+    <div class="slide-container" id="slide14">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <span style="background: #fef2f2; color: var(--wrong); padding: 8px 20px; border-radius: 20px; font-weight: bold; font-family: 'Poppins'; margin-bottom: 15px;">BAGIAN UTAMA</span>
+            <h1 style="font-size: 64px; color: var(--primary);">BAB SOAL CERITA<br><span style="color:var(--wrong)">PEMBAGIAN</span></h1>
+            <p style="font-size:20px; margin-top:20px; color:#64748b;">Mari berbagi secara adil dengan konsep pembagian matematika!</p>
+        </div>
+        <div class="slide-num">Slide 14 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide15">
+        <h2>Soal Cerita Pembagian - Tantangan 1</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s15_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(15)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Ibu membagikan 120 butir permen karet secara merata kepada 5 orang anaknya. Berapa banyak permen karet yang didapatkan oleh masing-masing anak?</p>
+                <input id="s15_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(15, 24)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(15)">Pembahasan</button>
+                </div>
+                <div id="s15_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Total permen = 120, jumlah anak = 5.<br>
+                    Operasi: 120 ÷ 5 = 24 permen per anak.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 15 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide16">
+        <h2>Soal Cerita Pembagian - Tantangan 2</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s16_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(16)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Sebuah perpustakaan memiliki 248 buku fiksi yang ingin disusun di dalam 4 rak besar secara sama rata. Berapa banyak buku fiksi yang menempati setiap raknya?</p>
+                <input id="s16_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(16, 62)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(16)">Pembahasan</button>
+                </div>
+                <div id="s16_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Total buku = 248, Jumlah rak = 4.<br>
+                    Operasi: 248 ÷ 4 = 62 buku per rak.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 16 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide17">
+        <h2>Soal Cerita Pembagian - Tantangan 3</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s17_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(17)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Sebanyak 450 bibit pohon mahoni akan ditanam secara berkelompok di 6 area konservasi hutan gundul. Berapa bibit yang ditanam di setiap area konservasi?</p>
+                <input id="s17_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(17, 75)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(17)">Pembahasan</button>
+                </div>
+                <div id="s17_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Total bibit = 450, Area = 6.<br>
+                    Operasi: 450 ÷ 6 = 75 bibit pohon.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 17 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide18">
+        <h2>Soal Cerita Pembagian - Tantangan 4</h2>
+        <div class="content-area text-center" style="align-items: center;">
+            <div class="card" style="width: 85%; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div id="s18_timer" class="timer-badge"><i class="fa-solid fa-clock"></i> 05:00</div>
+                    <button class="btn btn-outline" onclick="startSingleTimer(18)"><i class="fa-solid fa-play"></i> Mulai Waktu</button>
+                </div>
+                <p style="font-size: 22px; text-align: left; margin-bottom: 20px;">Seorang petani memanen 315 buah jeruk manis. Buah tersebut dimasukkan ke dalam 7 keranjang anyaman dengan isi yang sama. Berapa isi buah jeruk dalam setiap keranjang?</p>
+                <input id="s18_ans" placeholder="Ketik hasil akhir jawaban..." style="width: 300px; font-size: 20px; margin-bottom: 20px;"><br>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="checkSingleQuestion(18, 45)">Cek Jawaban</button>
+                    <button class="btn btn-outline" onclick="toggleExplanation(18)">Pembahasan</button>
+                </div>
+                <div id="s18_expl" class="explanation">
+                    <b>Pembahasan:</b><br>
+                    Diketahui: Total jeruk = 315, Keranjang = 7.<br>
+                    Operasi: 315 ÷ 7 = 45 buah jeruk.
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 18 / 22</div>
+    </div>
+
+
+    <div class="slide-container" id="slide19">
+        <h2>Battle Challenge: Misteri Kartu Tertutup</h2>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div id="s19_timer" class="timer-badge"><i class="fa-solid fa-hourglass-half"></i> 02:00</div>
+                        <span style="font-weight: bold; color: var(--wrong);">Waktu Berpikir: 2 Menit!</span>
+                    </div>
+                    <div class="challenge-grid" id="s19_cards_container"></div>
+                    <div class="card" style="margin-top: 15px; min-height: 110px;">
+                        <h4 style="color: var(--secondary);">Soal Terpilih:</h4>
+                        <p id="s19_question_display" style="font-weight: bold; font-size: 16px; margin-top: 5px;">Silakan klik salah satu nomor kartu di atas...</p>
+                    </div>
+                    <div style="margin-top: 10px; display: flex; gap: 10px;">
+                        <input id="s19_ans" placeholder="Ketik jawaban..." style="width: 140px;">
+                        <button class="btn btn-accent" onclick="checkSlide19Ans()">Cek Jawaban</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Papan Nilai Tutor</h3>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input id="s19_student1" placeholder="Skor Siswa 1" type="number" value="0" style="width: 45%;">
+                        <input id="s19_student2" placeholder="Skor Siswa 2" type="number" value="0" style="width: 45%;">
+                    </div>
+                    <p style="font-size: 14px; color:#64748b;">*Catatan: Tutor dapat mengisi poin manual langsung di atas berdasarkan keberhasilan menjawab atau pelimpahan soal.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 19 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide20">
+        <h2>Kesimpulan & Refleksi Belajar</h2>
+        <div class="content-area">
+            <div class="grid-2">
+                <div class="card" style="border-top: 5px solid var(--secondary);">
+                    <h3>Kata Kunci Soal Cerita</h3>
+                    <ul style="display: grid; gap: 10px; margin-top: 10px;">
+                        <li><b>Perkalian:</b> Memiliki kata kunci seperti "setiap kotak berisi", "total kelipatan", atau pengulangan konstan.</li>
+                        <li><b>Pembagian:</b> Memiliki kata kunci "dibagikan sama rata", "dimasukkan ke dalam beberapa rak adil", "setiap bagian dapat berapa".</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 5px solid var(--accent);">
+                    <h3>Lembar Refleksi Siswa</h3>
+                    <p style="font-size: 16px; margin-bottom: 10px;">Apa bagian tersulit saat membedakan soal perkalian dan pembagian tadi?</p>
+                    <textarea style="width:100%; height:120px; border-radius:10px; border:2px solid #cbd5e1; padding:10px; font-size:15px; resize: none;" placeholder="Ketik refleksi di sini..."></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">Slide 20 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide21">
+        <h2>Pembelajaran Selanjutnya!</h2>
+        <div class="content-area" style="justify-content: center; align-items: center; text-align: center;">
+            <div class="card" style="max-width: 700px; padding: 40px; border-radius: 24px; border: 3px dashed var(--warning);">
+                <span style="background: #fffbeb; color: var(--warning); padding: 6px 15px; border-radius: 20px; font-weight: bold; font-size: 14px;">PREVIEW MATERI</span>
+                <h1 style="font-size: 48px; color: var(--primary); margin: 20px 0;">OPERASI HITUNG<br><span style="color: var(--warning);">CAMPURAN</span></h1>
+                <p style="font-size: 18px; color: #475569;">Persiapkan dirimu untuk mempelajari kombinasi penjumlahan, pengurangan, perkalian, dan pembagian secara bersamaan dengan hukum prioritas tanda kurung (KUKABATAKU)!</p>
+            </div>
+        </div>
+        <div class="slide-num">Slide 21 / 22</div>
+    </div>
+
+    <div class="slide-container" id="slide22">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <h1 style="font-size: 72px; color: var(--accent);">THANK YOU FOR TODAY!</h1>
+            <p style="font-size:26px; color:var(--secondary); font-weight: bold; margin-top: 15px;">Kamu Telah Mengikuti Kelas Matematika dengan Hebat!</p>
+            <div style="margin-top: 30px; color: #f43f5e; font-size: 80px;"><i class="fa-solid fa-circle-check animate-bounce"></i></div>
+        </div>
+        <div class="slide-num">Slide 22 / 22</div>
+    </div>
+
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()"><i class="fa-solid fa-arrow-left"></i></button>
+        <button class="nav-btn" onclick="nextSlide()"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <audio id="funMusic" src="https://freetouse.com/music/aylex/fun-is-fun" loop></audio>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 22;
+
+        function showSlide(n) {
+            document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('active'));
+            document.getElementById('slide' + n).classList.add('active');
+            currentSlide = n;
+        }
+        function nextSlide() { if(currentSlide < totalSlides) showSlide(currentSlide + 1); }
+        function prevSlide() { if(currentSlide > 1) showSlide(currentSlide - 1); }
+
+        // AUDIO SYSTEM
+        let isMusicPlaying = false;
+        function toggleMusic() {
+            const music = document.getElementById('funMusic');
+            if(isMusicPlaying) { music.pause(); isMusicPlaying = false; } 
+            else { music.play().catch(e => console.log("Audio link placeholder needs direct mp3 source")); isMusicPlaying = true; }
+        }
+
+        function playVoiceFeedback(textMsg) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(textMsg);
+                utterance.lang = 'en-US';
+                if(textMsg.includes("selamat") || textMsg.includes("pemenang")) utterance.lang = 'id-ID';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // BATTLE SYSTEM DATA (10 PAKET SOAL)
+        const battlePool = {
+            5: [ // Perkalian Puluhan x Puluhan
+                {q1: '25 × 12', a1: 300, q2: '32 × 11', a2: 352},
+                {q1: '15 × 14', a1: 210, q2: '16 × 13', a2: 208},
+                {q1: '42 × 21', a1: 882, q2: '24 × 41', a2: 984},
+                {q1: '35 × 15', a1: 525, q2: '25 × 25', a2: 625},
+                {q1: '50 × 18', a1: 900, q2: '45 × 20', a2: 900},
+                {q1: '13 × 12', a1: 156, q2: '14 × 11', a2: 154},
+                {q1: '22 × 15', a1: 330, q2: '25 × 14', a2: 350},
+                {q1: '19 × 20', a1: 380, q2: '18 × 21', a2: 378},
+                {q1: '31 × 13', a1: 403, q2: '33 × 12', a2: 396},
+                {q1: '28 × 12', a1: 336, q2: '26 × 14', a2: 364}
+            ],
+            6: [ // Pembagian Ratusan/Puluhan x Satuan
+                {q1: '144 ÷ 6', a1: 24, q2: '135 ÷ 5', a2: 27},
+                {q1: '96 ÷ 4', a1: 24, q2: '78 ÷ 3', a2: 26},
+                {q1: '175 ÷ 7', a1: 25, q2: '184 ÷ 8', a2: 23},
+                {q1: '225 ÷ 9', a1: 25, q2: '200 ÷ 8', a2: 25},
+                {q1: '360 ÷ 8', a1: 45, q2: '315 ÷ 7', a2: 45},
+                {q1: '108 ÷ 3', a1: 36, q2: '144 ÷ 4', a2: 36},
+                {q1: '288 ÷ 6', a1: 48, q2: '245 ÷ 5', a2: 49},
+                {q1: '450 ÷ 9', a1: 50, q2: '400 ÷ 8', a2: 50},
+                {q1: '168 ÷ 7', a1: 24, q2: '162 ÷ 6', a2: 27},
+                {q1: '512 ÷ 8', a1: 64, q2: '441 ÷ 7', a2: 63}
+            ]
+        };
+
+        let pointer5 = 0, pointer6 = 0;
+        let timerId5_1, timerId5_2, timerId6_1, timerId6_2;
+        let timeCount5_1 = 0, timeCount5_2 = 0, timeCount6_1 = 0, timeCount6_2 = 0;
+        let isRunning5_1 = false, isRunning5_2 = false, isRunning6_1 = false, isRunning6_2 = false;
+
+        let finalLogs = [];
+
+        function startBattle(slideNum) {
+            if(slideNum === 5) {
+                if(!isRunning5_1 && document.getElementById('s5_ans1').className !== 'correct') {
+                    let start = Date.now() - (timeCount5_1 * 1000);
+                    timerId5_1 = setInterval(() => { timeCount5_1 = (Date.now() - start)/1000; document.getElementById('s5_timer1').innerHTML = `<i class='fa-solid fa-stopwatch'></i> ${timeCount5_1.toFixed(2)}s`; }, 40);
+                    isRunning5_1 = true;
+                }
+                if(!isRunning5_2 && document.getElementById('s5_ans2').className !== 'correct') {
+                    let start = Date.now() - (timeCount5_2 * 1000);
+                    timerId5_2 = setInterval(() => { timeCount5_2 = (Date.now() - start)/1000; document.getElementById('s5_timer2').innerHTML = `<i class='fa-solid fa-stopwatch'></i> ${timeCount5_2.toFixed(2)}s`; }, 40);
+                    isRunning5_2 = true;
+                }
+            } else if(slideNum === 6) {
+                if(!isRunning6_1 && document.getElementById('s6_ans1').className !== 'correct') {
+                    let start = Date.now() - (timeCount6_1 * 1000);
+                    timerId6_1 = setInterval(() => { timeCount6_1 = (Date.now() - start)/1000; document.getElementById('s6_timer1').innerHTML = `<i class='fa-solid fa-stopwatch'></i> ${timeCount6_1.toFixed(2)}s`; }, 40);
+                    isRunning6_1 = true;
+                }
+                if(!isRunning6_2 && document.getElementById('s6_ans2').className !== 'correct') {
+                    let start = Date.now() - (timeCount6_2 * 1000);
+                    timerId6_2 = setInterval(() => { timeCount6_2 = (Date.now() - start)/1000; document.getElementById('s6_timer2').innerHTML = `<i class='fa-solid fa-stopwatch'></i> ${timeCount6_2.toFixed(2)}s`; }, 40);
+                    isRunning6_2 = true;
+                }
+            }
+        }
+
+        function checkBattleAns(slideNum, studentNum) {
+            const data = (slideNum === 5) ? battlePool[5][pointer5] : battlePool[6][pointer6];
+            const inputEl = document.getElementById(`s${slideNum}_ans${studentNum}`);
+            const userAns = parseInt(inputEl.value.trim());
+            const correctAns = (studentNum === 1) ? data.a1 : data.a2;
+
+            if(userAns === correctAns) {
+                inputEl.className = 'correct';
+                if(slideNum === 5 && studentNum === 1 && isRunning5_1) { clearInterval(timerId5_1); isRunning5_1 = false; pushLog('Perkalian Set '+(pointer5+1), 1, timeCount5_1); }
+                if(slideNum === 5 && studentNum === 2 && isRunning5_2) { clearInterval(timerId5_2); isRunning5_2 = false; pushLog('Perkalian Set '+(pointer5+1), 2, timeCount5_2); }
+                if(slideNum === 6 && studentNum === 1 && isRunning6_1) { clearInterval(timerId6_1); isRunning6_1 = false; pushLog('Pembagian Set '+(pointer6+1), 1, timeCount6_1); }
+                if(slideNum === 6 && studentNum === 2 && isRunning6_2) { clearInterval(timerId6_2); isRunning6_2 = false; pushLog('Pembagian Set '+(pointer6+1), 2, timeCount6_2); }
+            } else {
+                inputEl.className = 'wrong';
+            }
+        }
+
+        function nextBattleSet(slideNum) {
+            if(slideNum === 5) {
+                clearInterval(timerId5_1); clearInterval(timerId5_2);
+                isRunning5_1 = false; isRunning5_2 = false;
+                timeCount5_1 = 0; timeCount5_2 = 0;
+                pointer5 = (pointer5 + 1) % battlePool[5].length;
+                document.getElementById('s5_q1').innerText = battlePool[5][pointer5].q1;
+                document.getElementById('s5_q2').innerText = battlePool[5][pointer5].q2;
+                document.getElementById('s5_ans1').value = ''; document.getElementById('s5_ans2').value = '';
+                document.getElementById('s5_ans1').className = ''; document.getElementById('s5_ans2').className = '';
+                document.getElementById('s5_timer1').innerHTML = `<i class='fa-solid fa-stopwatch'></i> 0.00s`;
+                document.getElementById('s5_timer2').innerHTML = `<i class='fa-solid fa-stopwatch'></i> 0.00s`;
+            } else {
+                clearInterval(timerId6_1); clearInterval(timerId6_2);
+                isRunning6_1 = false; isRunning6_2 = false;
+                timeCount6_1 = 0; timeCount6_2 = 0;
+                pointer6 = (pointer6 + 1) % battlePool[6].length;
+                document.getElementById('s6_q1').innerText = battlePool[6][pointer6].q1;
+                document.getElementById('s6_q2').innerText = battlePool[6][pointer6].q2;
+                document.getElementById('s6_ans1').value = ''; document.getElementById('s6_ans2').value = '';
+                document.getElementById('s6_ans1').className = ''; document.getElementById('s6_ans2').className = '';
+                document.getElementById('s6_timer1').innerHTML = `<i class='fa-solid fa-stopwatch'></i> 0.00s`;
+                document.getElementById('s6_timer2').innerHTML = `<i class='fa-solid fa-stopwatch'></i> 0.00s`;
+            }
+        }
+
+        function pushLog(label, studentNum, duration) {
+            let record = finalLogs.find(l => l.label === label);
+            if(!record) { record = { label: label, t1: null, t2: null }; finalLogs.push(record); }
+            if(studentNum === 1) record.t1 = duration; else record.t2 = duration;
+            renderLogsTable();
+        }
+
+        function renderLogsTable() {
+            const name1 = document.getElementById('s5_name1').value || 'Siswa 1';
+            const name2 = document.getElementById('s5_name2').value || 'Siswa 2';
+            document.getElementById('lbl_p1').innerText = name1;
+            document.getElementById('lbl_p2').innerText = name2;
+
+            const tbody = document.getElementById('battle_logs_tbody');
+            if(finalLogs.length === 0) { tbody.innerHTML = "<tr><td colspan='3'>Belum ada log pengerjaan...</td></tr>"; return; }
+
+            tbody.innerHTML = finalLogs.map(l => `
+                <tr>
+                    <td><b>${l.label}</b></td>
+                    <td>${l.t1 ? l.t1.toFixed(2)+'s' : '---'}</td>
+                    <td>${l.t2 ? l.t2.toFixed(2)+'s' : '---'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function calculateWinner() {
+            if(finalLogs.length === 0) return;
+            let sum1 = 0, count1 = 0, sum2 = 0, count2 = 0;
+            finalLogs.forEach(l => {
+                if(l.t1) { sum1 += l.t1; count1++; }
+                if(l.t2) { sum2 += l.t2; count2++; }
+            });
+            let avg1 = count1 > 0 ? (sum1/count1) : 999;
+            let avg2 = count2 > 0 ? (sum2/count2) : 999;
+
+            const name1 = document.getElementById('s5_name1').value || 'Siswa 1';
+            const name2 = document.getElementById('s5_name2').value || 'Siswa 2';
+
+            if(avg1 === 999 && avg2 === 999) return;
+            let winner = (avg1 < avg2) ? name1 : name2;
+            document.getElementById('winner_name').innerText = winner.toUpperCase();
+            document.getElementById('winner_desc').innerText = `Rata-rata Kecepatan:\n${name1}: ${avg1.toFixed(2)}s | ${name2}: ${avg2.toFixed(2)}s`;
+        }
+
+        function speakWinner() {
+            const winName = document.getElementById('winner_name').innerText;
+            if(winName !== "---") {
+                playVoiceFeedback(`Selamat kepada ${winName}, kamu adalah pemenang battle matematika hari ini!`);
+            }
+        }
+
+        // SINGLE QUESTION LOGIC WITH 5 MINUTES TIMER DOWN
+        let singleIntervals = {};
+        function startSingleTimer(slideNum) {
+            if(singleIntervals[slideNum]) return;
+            let duration = 300; // 5 menit = 300 detik
+            singleIntervals[slideNum] = setInterval(() => {
+                duration--;
+                let mins = Math.floor(duration / 60).toString().padStart(2, '0');
+                let secs = (duration % 60).toString().padStart(2, '0');
+                document.getElementById(`s${slideNum}_timer`).innerHTML = `<i class='fa-solid fa-clock'></i> ${mins}:${secs}`;
+                if(duration <= 0) { clearInterval(singleIntervals[slideNum]); }
+            }, 1000);
+        }
+
+        function checkSingleQuestion(slideNum, exactKey) {
+            const userIn = document.getElementById(`s${slideNum}_ans`);
+            if(parseInt(userIn.value.trim()) === exactKey) {
+                userIn.className = 'correct';
+                clearInterval(singleIntervals[slideNum]);
+                playVoiceFeedback("Nice!");
+            } else {
+                userIn.className = 'wrong';
+                playVoiceFeedback("Try again");
+            }
+        }
+
+        function toggleExplanation(slideNum) {
+            const expl = document.getElementById(`s${slideNum}_expl`);
+            expl.style.display = (expl.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // SLIDE 19: CARD MISTERI CHALLENGE (10 KARTU)
+        const challengePool = [
+            {q: "Doni membeli 12 kotak krayon. Setiap kotak berisi 15 krayon. Berapa banyak krayon Doni?", a: 180},
+            {q: "Sebuah bus memuat 48 penumpang. Jika dikalikan 5 bus berkapasitas sama, berapa jumlah penumpangnya?", a: 240},
+            {q: "Rani mempunyai 150 butir kelereng untuk dibagi rata kepada 6 temannya. Berapa butir kelereng yang diterima setiap teman?", a: 25},
+            {q: "Toko baju melipat 320 helai pakaian ke dalam 8 lemari secara adil. Berapa pakaian tiap lemari?", a: 40},
+            {q: "Seorang petani memetik 25 semangka setiap hari. Berapa total semangka yang dipetik selama 14 hari?", a: 350},
+            {q: "Ada 140 bibit tanaman yang ditata ke dalam 7 barisan teratur. Berapa banyak tanaman di setiap baris?", a: 20},
+            {q: "Pak Andi membawa 16 kardus mie instan. Setiap kardus berisi 40 bungkus mie. Berapa bungkus mie totalnya?", a: 640},
+            {q: "Gudang beras menyalurkan 450 kg beras secara merata kepada 9 posko bencana nasional. Berapa kg beras per posko?", a: 50},
+            {q: "Siswa mengumpulkan uang kas Rp 35.000 per minggu. Berapa ribu total dana terkumpul setelah 20 minggu?", a: 700},
+            {q: "Kue bolu berjumlah 180 potong diletakkan rapi di atas 6 nampan prasmanan besar. Berapa potong kue tiap nampan?", a: 30}
+        ];
+
+        let activeChallengeIdx = null;
+        let countdown19;
+
+        function buildSlide19Cards() {
+            const container = document.getElementById('s19_cards_container');
+            container.innerHTML = challengePool.map((item, idx) => `
+                <div class="challenge-card" id="c_card_${idx}" onclick="openChallengeCard(${idx})">${idx + 1}</div>
+            `).join('');
+        }
+
+        function openChallengeCard(idx) {
+            if(document.getElementById(`c_card_${idx}`).classList.contains('opened')) return;
+            
+            // Lock card & show question
+            activeChallengeIdx = idx;
+            document.getElementById(`c_card_${idx}`).classList.add('opened');
+            document.getElementById('s19_question_display').innerText = challengePool[idx].q;
+            document.getElementById('s19_ans').value = '';
+            document.getElementById('s19_ans').className = '';
+
+            // Start 2 Minutes countdown (120 seconds)
+            clearInterval(countdown19);
+            let timeRem = 120;
+            countdown19 = setInterval(() => {
+                timeRem--;
+                let m = Math.floor(timeRem / 60).toString().padStart(2, '0');
+                let s = (timeRem % 60).toString().padStart(2, '0');
+                document.getElementById('s19_timer').innerHTML = `<i class='fa-solid fa-hourglass-half'></i> ${m}:${s}`;
+                if(timeRem <= 0) { clearInterval(countdown19); alert("Waktu habis! Silakan limpahkan soal ke siswa berikutnya."); }
+            }, 1000);
+        }
+
+        function checkSlide19Ans() {
+            if(activeChallengeIdx === null) return;
+            const uAns = parseInt(document.getElementById('s19_ans').value.trim());
+            const realKey = challengePool[activeChallengeIdx].a;
+            const inputEl = document.getElementById('s19_ans');
+
+            if(uAns === realKey) {
+                inputEl.className = 'correct';
+                clearInterval(countdown19);
+            } else {
+                inputEl.className = 'wrong';
+            }
+        }
+
+        // INITIALIZER ON WINDOW LOAD
+        window.onload = () => {
+            document.getElementById('s5_q1').innerText = battlePool[5][0].q1;
+            document.getElementById('s5_q2').innerText = battlePool[5][0].q2;
+            document.getElementById('s6_q1').innerText = battlePool[6][0].q1;
+            document.getElementById('s6_q2').innerText = battlePool[6][0].q2;
+            buildSlide19Cards();
+        };
+    </script>
+</body>
+</html>
